@@ -1,4 +1,3 @@
-
 package com.ps029.contentservice.security;
 
 import org.springframework.context.annotation.Bean;
@@ -39,26 +38,37 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                // USER and ADMIN can READ content
+                // Allow Spring's internal error dispatch so real errors
+                // (403, 400, 500) are not replaced by a 401
+                .requestMatchers("/error").permitAll()
+
+                // USER and ADMIN can READ (includes PDF info and pages;
+                // the PDF controller also checks access-service per user)
                 .requestMatchers(
                     HttpMethod.GET,
                     "/content",
                     "/content/**"
                 ).hasAnyRole("USER", "ADMIN")
 
-                // Only ADMIN can CREATE content
+                // Only ADMIN can CREATE
                 .requestMatchers(
                     HttpMethod.POST,
                     "/content"
                 ).hasRole("ADMIN")
 
-                // Only ADMIN can UPDATE content
+                // Only ADMIN can UPLOAD a PDF for a book
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/content/*/pdf"
+                ).hasRole("ADMIN")
+
+                // Only ADMIN can UPDATE
                 .requestMatchers(
                     HttpMethod.PUT,
                     "/content/**"
                 ).hasRole("ADMIN")
 
-                // Only ADMIN can DELETE content
+                // Only ADMIN can DELETE
                 .requestMatchers(
                     HttpMethod.DELETE,
                     "/content/**"

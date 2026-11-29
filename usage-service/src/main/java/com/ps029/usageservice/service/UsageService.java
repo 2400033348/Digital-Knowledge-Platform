@@ -1,4 +1,3 @@
-
 package com.ps029.usageservice.service;
 
 import java.util.List;
@@ -27,6 +26,11 @@ public class UsageService {
     // READ: Get all activity records
     public List<UsageRecord> getAllUsageRecords() {
         return usageRepository.findAll();
+    }
+
+    // READ: Get one user's own activity, newest first
+    public List<UsageRecord> getRecordsForUser(String username) {
+        return usageRepository.findByUsernameOrderByOccurredAtDesc(username);
     }
 
     // READ: Get activity by ID

@@ -1,4 +1,3 @@
-
 package com.ps029.accessservice.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,4 +9,9 @@ import com.ps029.accessservice.entity.Permission;
 public interface PermissionRepository
         extends JpaRepository<Permission, Long> {
 
+    boolean existsByUsernameAndContentIdAndPermissionTypeIgnoreCaseAndStatusIgnoreCase(
+            String username,
+            Long contentId,
+            String permissionType,
+            String status);
 }

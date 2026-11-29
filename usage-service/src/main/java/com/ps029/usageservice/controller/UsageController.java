@@ -1,12 +1,13 @@
-
 package com.ps029.usageservice.controller;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.beans.factory.annotation.Value;
+
 import com.ps029.usageservice.entity.UsageRecord;
 import com.ps029.usageservice.service.UsageService;
 
@@ -19,10 +20,13 @@ public class UsageController {
         this.usageService = usageService;
     }
 
-    // CREATE: Record user activity
+    // CREATE: Record user activity (username comes from the JWT)
     @PostMapping("/usage/track")
     public ResponseEntity<UsageRecord> createUsageRecord(
-            @RequestBody UsageRecord record) {
+            @RequestBody UsageRecord record,
+            Authentication authentication) {
+
+        record.setUsername(authentication.getName());
 
         UsageRecord saved =
                 usageService.createUsageRecord(record);
@@ -32,7 +36,16 @@ public class UsageController {
                 .body(saved);
     }
 
-    // READ ALL: View activity history
+    // READ: The signed-in user's own history
+    @GetMapping("/usage/my-history")
+    public ResponseEntity<List<UsageRecord>> getMyHistory(
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                usageService.getRecordsForUser(authentication.getName()));
+    }
+
+    // READ ALL: View activity history (ADMIN)
     @GetMapping("/usage/history")
     public ResponseEntity<List<UsageRecord>> getAllUsageRecords() {
 
@@ -48,6 +61,7 @@ public class UsageController {
         return ResponseEntity.ok(
                 usageService.getUsageRecordById(id));
     }
+
     @Value("${server.port}")
     private String serverPort;
 

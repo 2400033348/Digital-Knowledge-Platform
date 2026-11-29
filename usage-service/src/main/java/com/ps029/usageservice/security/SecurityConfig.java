@@ -1,4 +1,3 @@
-
 package com.ps029.usageservice.security;
 
 import org.springframework.context.annotation.Bean;
@@ -44,35 +43,29 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
                 // USER and ADMIN can track usage
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/usage/track"
-                ).hasAnyRole("USER", "ADMIN")
+                .requestMatchers(HttpMethod.POST, "/usage/track")
+                    .hasAnyRole("USER", "ADMIN")
+
+                // USER and ADMIN can see their own history
+                .requestMatchers(HttpMethod.GET, "/usage/my-history")
+                    .hasAnyRole("USER", "ADMIN")
 
                 // USER and ADMIN can check the service instance
-                .requestMatchers(
-                    HttpMethod.GET,
-                    "/usage/instance"
-                ).hasAnyRole("USER", "ADMIN")
+                .requestMatchers(HttpMethod.GET, "/usage/instance")
+                    .hasAnyRole("USER", "ADMIN")
 
-                // Only ADMIN can view usage history
-                .requestMatchers(
-                    HttpMethod.GET,
-                    "/usage/history",
-                    "/usage/history/**"
-                ).hasRole("ADMIN")
+                // Only ADMIN can view all usage history
+                .requestMatchers(HttpMethod.GET,
+                    "/usage/history", "/usage/history/**")
+                    .hasRole("ADMIN")
 
                 // Only ADMIN can update usage history
-                .requestMatchers(
-                    HttpMethod.PUT,
-                    "/usage/history/**"
-                ).hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/usage/history/**")
+                    .hasRole("ADMIN")
 
                 // Only ADMIN can delete usage history
-                .requestMatchers(
-                    HttpMethod.DELETE,
-                    "/usage/history/**"
-                ).hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/usage/history/**")
+                    .hasRole("ADMIN")
 
                 // Reject all other requests
                 .anyRequest().denyAll()

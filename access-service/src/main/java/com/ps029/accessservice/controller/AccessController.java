@@ -1,13 +1,15 @@
-
 package com.ps029.accessservice.controller;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.beans.factory.annotation.Value;
+
 import com.ps029.accessservice.entity.Permission;
 import com.ps029.accessservice.service.PermissionService;
 
@@ -20,10 +22,30 @@ public class AccessController {
         this.permissionService = permissionService;
     }
 
-    // Existing JWT authentication test
+    // CHECK: Can the signed-in user read this book?
+    // Administrators can read every book. Other users need an active READ permission.
     @GetMapping("/access/check")
-    public String checkAccess(Authentication authentication) {
-        return "Access granted for user: " + authentication.getName();
+    public ResponseEntity<Map<String, Object>> checkAccess(
+            @RequestParam Long contentId,
+            Authentication authentication) {
+
+        String username = authentication.getName();
+
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+
+        boolean granted = isAdmin
+                || permissionService.hasReadAccess(username, contentId);
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("username", username);
+        body.put("contentId", contentId);
+        body.put("accessGranted", granted);
+        body.put("message", granted
+                ? "Access permitted"
+                : "You do not have permission to read this book");
+
+        return ResponseEntity.ok(body);
     }
 
     // CREATE: Grant permission
@@ -63,6 +85,7 @@ public class AccessController {
         return ResponseEntity.ok(
                 permissionService.updatePermission(id, permission));
     }
+
     @Value("${server.port}")
     private String serverPort;
 

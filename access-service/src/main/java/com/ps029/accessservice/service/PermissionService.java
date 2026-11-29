@@ -1,4 +1,3 @@
-
 package com.ps029.accessservice.service;
 
 import java.util.List;
@@ -13,10 +12,22 @@ import com.ps029.accessservice.repository.PermissionRepository;
 @Service
 public class PermissionService {
 
+    // A permission that lets a user open a book
+    private static final String READ_TYPE = "READ";
+    // The status that means the permission is active
+    private static final String ACTIVE_STATUS = "GRANTED";
+
     private final PermissionRepository permissionRepository;
 
     public PermissionService(PermissionRepository permissionRepository) {
         this.permissionRepository = permissionRepository;
+    }
+
+    // CHECK: Does this user have an active READ permission for this book?
+    public boolean hasReadAccess(String username, Long contentId) {
+        return permissionRepository
+                .existsByUsernameAndContentIdAndPermissionTypeIgnoreCaseAndStatusIgnoreCase(
+                        username, contentId, READ_TYPE, ACTIVE_STATUS);
     }
 
     // CREATE: Grant permission
@@ -24,7 +35,7 @@ public class PermissionService {
 
         if (permission.getStatus() == null ||
                 permission.getStatus().isBlank()) {
-            permission.setStatus("GRANTED");
+            permission.setStatus(ACTIVE_STATUS);
         }
 
         return permissionRepository.save(permission);
